@@ -8,20 +8,20 @@ The quiz keeps track of what you get right and wrong. It shows which parts of th
 
 **Try it now:** <https://brett-buskirk.github.io/ccaf-study/practice-exam/ccaf-practice.html>
 
-This is an unofficial study aid. It isn't affiliated with or endorsed by Anthropic. The questions were written with Claude, based on the task statements in the official exam guide. They are not real exam questions.
+This is an unofficial study aid. It isn't affiliated with or endorsed by Anthropic. The questions were written with Claude, organized by the exam's domains and task statements, and checked against Anthropic's current public documentation. They are not real exam questions.
 
 ## What's in it
 
-- **202 multiple-choice questions** covering all **30 task statements** in the exam's **five domains**, with 4 to 13 questions per task statement.
+- **500 multiple-choice questions** covering all **30 task statements** in the exam's **five domains**, with 12 to 20 questions per task statement.
 - **An explanation for every question.** It appears after you answer, whether you got it right or wrong.
 - **Domain weights that match the exam**, so your overall score reflects how the exam is scored:
 
 | Domain | Weight | Questions |
 | --- | --- | --- |
-| 1. Agentic architecture and orchestration | 27% | 40 |
-| 2. Tool design and MCP integration | 18% | 27 |
-| 3. Claude Code configuration and workflows | 20% | 30 |
-| 4. Prompt engineering and structured output | 20% | 30 |
+| 1. Agentic architecture and orchestration | 27% | 135 |
+| 2. Tool design and MCP integration | 18% | 90 |
+| 3. Claude Code configuration and workflows | 20% | 100 |
+| 4. Prompt engineering and structured output | 20% | 100 |
 | 5. Context management and reliability | 15% | 75 |
 
 Task-statement numbers such as 2.3 or 5.4 refer to the official exam guide. They also appear in the [hands-on builds](../README.md#the-builds), so you can go from a weak area on the quiz to the build that covers it.
@@ -120,11 +120,11 @@ If the browser blocks saving entirely, the quiz says so on the Practice tab, and
 - **Cover the whole bank before you trust your score.** Early on the score swings a lot. Once the map has no empty squares, it starts to mean something.
 - **Then work your weak spots.** Leave the weak-areas toggle on, or open Progress and practice a red task statement directly. When a whole area keeps coming up red, the matching hands-on build will teach it better than more questions will.
 - **Practice little and often.** Ten questions while the kettle boils works better than an hour once a week. That's why the file runs fine on a phone.
-- **Don't confuse recognition with understanding.** The bank has 202 fixed questions, and after a few passes you'll remember the answers. Once you're scoring green everywhere, try explaining *why* each wrong answer is wrong. If you can, you know the material and not just these questions.
+- **Don't confuse recognition with understanding.** The bank has 500 fixed questions, and after a few passes you'll remember the answers. Once you're scoring green everywhere, try explaining *why* each wrong answer is wrong. If you can, you know the material and not just these questions.
 
 ## If something looks wrong
 
-The questions were written with Claude from the official exam guide and checked against current Anthropic documentation. Some mistakes may still be in there. Where the exam guide and current Claude tooling disagree, the quiz goes with the exam guide, because that's what the exam grades. The [root README](../README.md#where-the-exam-guide-and-current-tooling-disagree) lists the known differences. If you think an answer or explanation is wrong, please open an issue with the question text.
+The questions were written with Claude, organized by the exam's domains and task statements, and checked against Anthropic's current public documentation. Some mistakes may still be in there. Where the exam guide and current Claude tooling disagree, the quiz goes with the exam guide, because that's what the exam grades. The [root README](../README.md#where-the-exam-guide-and-current-tooling-disagree) lists the known differences. If you think an answer or explanation is wrong, please open an issue with the question text.
 
 ## For maintainers
 
