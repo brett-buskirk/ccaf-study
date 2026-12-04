@@ -30,8 +30,10 @@ prior.json
 prompt.txt
 out.json
 
-# Local Claude Code settings
+# Local Claude Code settings and personal notes (see CLAUDE.md)
 .claude/settings.local.json
+CLAUDE.local.md
+.claude/scheduled_tasks.lock
 
 # Logs, OS and editor noise
 npm-debug.log*

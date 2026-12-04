@@ -1,0 +1,6 @@
+{
+  "claudeMdExcludes": [
+    "**/build-02-claude-code-team-setup/solution/**/CLAUDE.md",
+    "**/build-02-claude-code-team-setup/solution/**/.claude/rules/**"
+  ]
+}
