@@ -68,6 +68,10 @@ cd practice-exam && npm install && npm test
   It **can't** tell whether an answer is right.
 - **`test/tools.cjs`** runs every tool in `tools/` as a real CLI against a temp copy of the repo. It
   proves insertion leaves existing lines byte-identical and that validation catches planted problems.
+- **`test/analyze.cjs`** runs the `analyze-ccaf` skill's script (`.claude/skills/analyze-ccaf/scripts/`)
+  against made-up progress files. The script reads exported progress and repeats the page's scoring
+  rules, so if you change the saved format, `stats()`, the score bands, or the `DOMAINS` table, update
+  the script and this test in the same PR.
 - **`test/smoke.cjs`** drives the page in jsdom: answering, every tab, History, About links, theme
   switching, erase. Counts in its checks come from the bank. Never hard-code a question count in a test.
 - **jsdom doesn't paint.** For any visual change, take real screenshots with headless Chromium (Playwright)

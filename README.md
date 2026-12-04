@@ -25,6 +25,8 @@ Do them in order. Build 4 reuses patterns from Build 1, and each guide assumes y
 
 Use the builds to learn the material and the quiz to find the gaps. When a task statement keeps coming up red on the quiz, go back to the build that covers it.
 
+If you use Claude Code, the repo includes a skill that does that matching for you. Export your progress from the quiz's **Your data** tab, open Claude Code in your clone of this repo, and run `/analyze-ccaf path/to/ccaf-progress-YYYY-MM-DD.json`. You get a terminal report of your strengths and gaps, the patterns behind your misses, and the build steps to go back to. See [Analyze your progress](practice-exam/README.md#analyze-your-progress).
+
 ## How each guide is organized
 
 - **What you're building** and three ideas to hold in mind before you start.
