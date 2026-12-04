@@ -25,6 +25,7 @@ served from `main` by GitHub Pages. It is not affiliated with Anthropic.
 | `practice-exam/test/` | Dev-only tests: `cd practice-exam && npm install && npm test`. |
 | `index.html`, `.nojekyll` | GitHub Pages. The root URL redirects to the quiz, and Jekyll is off. |
 | `.claude/rules/` | Path-scoped rules for this repo (see below). |
+| `.claude/skills/analyze-ccaf/` | Learner-facing skill: turns exported quiz progress into a study report. Tested by `practice-exam/test/analyze.cjs`. |
 | `.claude/references/` | Longer reference docs that rules point to. Not loaded automatically. |
 | `.claude/settings.json` | Shared Claude Code settings: excludes Build 2's sample instruction files (see Gotchas). |
 | `.github/workflows/agentgate.yml`, `.agentgate.yml` | AgentGate, the PR guardrail. |

@@ -112,6 +112,40 @@ Everything stays in the browser on the device you're using. The file never sends
 
 If the browser blocks saving entirely, the quiz says so on the Practice tab, and your progress lasts only until you close the page. Export often, especially on a phone, and keep the latest export somewhere safe.
 
+## Analyze your progress
+
+Once you've answered a few dozen questions, you can turn an export into a study plan. This needs a clone of this repo and Node 22 or newer. It doesn't need `npm install`.
+
+**With Claude Code.** Open Claude Code in the repo and run:
+
+```
+/analyze-ccaf ~/Downloads/ccaf-progress-2026-12-03.json
+```
+
+Leave the path off and it uses the newest `ccaf-progress-*.json` in the current folder or `~/Downloads`. The skill prints a report, then reads the questions you missed in your weakest areas, tells you what the misses have in common, points you to the build steps that teach those ideas, and ends with a short plan.
+
+**Without Claude Code.** The report is a plain script, and you can run it by itself:
+
+```bash
+node .claude/skills/analyze-ccaf/scripts/analyze.cjs ~/Downloads/ccaf-progress-2026-12-03.json
+```
+
+The report shows:
+
+- your exam-weighted score, and your **first-try score**, which leaves out the points you gained by retrying questions you'd already seen;
+- every domain and task statement, with how much of each you've seen;
+- a **focus list**: the task statements where you stand to gain the most, with the build step that covers each;
+- questions you've missed more than once, and how your recent answers compare with earlier ones.
+
+A few things to know:
+
+- **The numbers match the Progress tab.** The script uses the same rules as the quiz: latest answer per question, and a guess counts as not known.
+- **The focus list ranks by exam weight.** The exam gives weights for domains, not task statements, so the script splits each domain's weight evenly across its task statements. That's an assumption, used only for ranking.
+- **It doesn't predict your exam result.** It describes how you're doing on these questions.
+- **Privacy.** The script runs on your machine and sends nothing anywhere. The skill is different: it passes the report and the text of your missed questions to Claude, like anything else you do in Claude Code.
+
+The skill is also a worked example of exam task 3.2. [`SKILL.md`](../.claude/skills/analyze-ccaf/SKILL.md) holds the instructions and a script does the counting, so the model interprets the numbers and never produces them. Its `allowed-tools` line pre-approves that one script. It doesn't restrict the skill to it.
+
 ## Getting the most out of it
 
 - **Commit to an answer before you look at the choices.** Read the scenario, decide what you'd do, then find the match. The exam is scenario-based, and this habit is the one it rewards.
@@ -146,6 +180,7 @@ Saved progress refers to questions by `id`. When the page loads, it quietly drop
 To check the page after a change, run `npm install && npm test` in `practice-exam/`. It runs three tests:
 
 - `test/bank.cjs` checks every question's structure: IDs are unique and match their task statement, there are exactly four distinct options, the explanation isn't empty, and every task statement has questions. It also rejects the code tokens that this repo's AgentGate check blocks on added lines, even in prose. It can't tell whether an answer is *correct*. That still needs a careful reader.
+- `test/analyze.cjs` runs the `/analyze-ccaf` skill's script against made-up progress files and checks its scoring against the quiz's rules.
 - `test/tools.cjs` runs each maintenance tool in `tools/` against a temporary copy of the repo. See [tools/README.md](tools/README.md) for what the tools do and how to use them to add or correct questions.
 - `test/smoke.cjs` loads the page in a simulated browser (jsdom) and drives answering, every tab, the About links, theme switching, and erasing progress. It checks behavior, not appearance, so look at the page yourself too.
 
