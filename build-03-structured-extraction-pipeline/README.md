@@ -254,7 +254,7 @@ Skim two or three of the files in `samples/` before you go on. You're about to a
 
 ### Pick a model that accepts a forced tool call
 
-Current flagship models, Sonnet 5.5 and Opus 5.5 among them, reject forced tool choice and accept only `auto` and `none`. A request that forces a tool on one of them fails with `tool_choice: type "tool" and "any" are not supported for this model.`
+Several current models, including Sonnet 5.5, Opus 5.5, and Fable 5.1 and 5.2, reject forced tool choice and accept only `auto` and `none`. A request that forces a tool on one of them fails with `tool_choice: type "tool" and "any" are not supported for this model.`
 
 The exam guide was written when forcing a tool was available on every model, and it tests the three modes. So this build needs a model that still accepts them. Create `probe.py` to find out which of your models do:
 
@@ -290,10 +290,12 @@ python probe.py
 Pick the cheapest model marked `ACCEPTS` and use it for the whole build:
 
 ```bash
-export MODEL="claude-haiku-4-5"     # or whichever your probe shows
+export MODEL="claude-haiku-5-5"     # or whichever your probe shows
 ```
 
-`claude-haiku-4-5` is the default in the code below because other developers' tests show it accepting forced calls. Your probe output is the authority, not this default.
+`claude-haiku-5-5` is the default in the code below. It accepted forced tool calls in a probe run in December 2026, along with `claude-haiku-4-5` and several older models. Your probe output is the authority, not this default: which models accept forced calls changes over time and can differ between accounts.
+
+Haiku 5.5 thinks before it answers by default. Forced tool calls work with that default, which is called adaptive thinking. What doesn't work is forcing a tool while using the older manual mode, `thinking: {"type": "enabled"}`, so don't add that.
 
 The line `ANTHROPIC_API_KEY is set and takes precedence...` that the SDK prints is informational and can be ignored.
 
@@ -422,7 +424,7 @@ import anthropic
 from schema import EXTRACT_TOOL
 
 client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
-MODEL = os.environ.get("MODEL", "claude-haiku-4-5")  # must accept forced tool_choice; see Setup
+MODEL = os.environ.get("MODEL", "claude-haiku-5-5")  # must accept forced tool_choice; see Setup
 
 SYSTEM_V1 = "Extract the invoice fields from the document by calling record_invoice."
 
@@ -871,7 +873,7 @@ python batch.py
 
 A small batch usually finishes in minutes, but nothing promises that. Leave it running.
 
-Pass 1 gives every request 900 output tokens. That's plenty for a normal invoice and not enough for inv-008's forty line items, so it should come back `truncated`. Pass 2 resubmits that one document with a larger limit. If nothing truncates on your run, force it with a tighter limit: `python batch.py 500`.
+Pass 1 gives every request 900 output tokens. That's plenty for a normal invoice and not enough for inv-008's forty line items, so it should come back `truncated`. Pass 2 resubmits that one document with a larger limit. If nothing truncates on your run, force it with a tighter limit: `python batch.py 500`. If several documents truncate, your model is probably thinking first: thinking counts toward the same limit, and Haiku 5.5 thinks by default. Give pass 1 more room, for example `python batch.py 1500`, until only inv-008 comes back truncated.
 
 ### What to notice, and why
 
@@ -1100,14 +1102,15 @@ The exam guide is version 0.1 from February 2025. Answer the guide's way on the 
 | `stop_reason` values | `tool_use` and `end_turn`, plus `max_tokens` in the appendix | Also `stop_sequence`, `pause_turn`, `refusal`, and `model_context_window_exceeded` |
 | Structured output | Tool use with a JSON schema | Tool definitions also accept a `strict` flag, and `messages.create` has an `output_config` parameter. Both exist in the SDK; neither was tested for this guide |
 
-**Forced tool choice is the biggest difference.** The guide treats `any` and a named tool as available everywhere, and that's what to answer on the exam. On current flagship models both return a 400. The replacement there is `tool_choice: {"type": "auto"}`, `"strict": True` on the tool so its input must match the schema, a prompt that says when to call it, and code that checks a tool call actually happened. Once the build works on an older model, switching `FORCED` to `{"type": "auto"}`, adding `strict`, and rerunning on a current model is a worthwhile extra experiment.
+**Forced tool choice is the biggest difference.** The guide treats `any` and a named tool as available everywhere, and that's what to answer on the exam. On current flagship models both return a 400. The replacement there is `tool_choice: {"type": "auto"}`, `"strict": True` on the tool so its input must match the schema, a prompt that says when to call it, and code that checks a tool call actually happened. Once the build works on a model that accepts forced calls, switching `FORCED` to `{"type": "auto"}`, adding `strict`, and rerunning on one that rejects them, such as Sonnet 5.5, is a worthwhile extra experiment.
 
 ### How far this was tested
 
 - `make_samples.py`, `schema.py`, and the Step 4a snippet were run as written. The schema generates as described and the validator produces the errors shown.
 - `pipeline.py`, the batch result handling in `batch.py`, and `review.py` were run end to end against a stand-in for the API that returned canned responses, including a format error, an unfixable error, a truncated result, and an errored result. The retry message structure, failure sorting, and all of `review.py`'s output paths behaved as described.
 - The batch method names and result fields were read from the installed SDK.
-- Nothing was run against the live API. What the model actually returns for each document, how often retries fire, and whether 900 tokens truncates only inv-008 are expectations, not observations.
+- The only live API run was `probe.py`, in December 2026. It reported `ACCEPTS` for `claude-haiku-5-5`, `claude-haiku-4-5`, and several older models, and `REJECTS` for Sonnet 5.5, Opus 5.5, and Fable 5.1 and 5.2. That's why the default model is `claude-haiku-5-5`.
+- Nothing else was run against the live API. What the model actually returns for each document, how often retries fire, and whether 900 tokens truncates only inv-008 are expectations, not observations.
 
 ### Sources
 

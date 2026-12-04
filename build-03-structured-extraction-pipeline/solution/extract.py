@@ -7,7 +7,7 @@ import anthropic
 from schema import EXTRACT_TOOL
 
 client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
-MODEL = os.environ.get("MODEL", "claude-haiku-4-5")  # must accept forced tool_choice; see Setup
+MODEL = os.environ.get("MODEL", "claude-haiku-5-5")  # must accept forced tool_choice; see Setup
 
 SYSTEM_V1 = "Extract the invoice fields from the document by calling record_invoice."
 

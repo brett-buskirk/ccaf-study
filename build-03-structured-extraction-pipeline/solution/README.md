@@ -22,7 +22,7 @@ export ANTHROPIC_API_KEY="sk-ant-..."
 
 python make_samples.py
 python probe.py                    # pick a model marked ACCEPTS
-export MODEL="claude-haiku-4-5"    # or whichever your probe shows
+export MODEL="claude-haiku-5-5"    # or whichever your probe shows
 
 python extract.py inv-001
 python pipeline.py && python review.py
