@@ -132,9 +132,16 @@ The whole quiz lives in `ccaf-practice.html`. The question bank is the `BANK` ar
   "e": "…" }        // explanation shown after answering
 ```
 
+In the file, each question spans a few lines, one field per line, so a pull request that adds or edits questions shows a readable diff. Everything between `const BANK = [` and the closing `];` must stay valid JSON (no comments, no trailing comma after the last question), because the test reads it that way.
+
 Saved progress refers to questions by `id`. When the page loads, it quietly drops saved answers whose `id` is no longer in the bank. So don't rename existing IDs. To retire a question, remove it. To replace one, give the new question a new ID.
 
-To check the page after a change, run `npm install && npm test` in `practice-exam/`. The test loads the page in a simulated browser (jsdom) and drives answering, every tab, the About links, theme switching, and erasing progress. It checks behavior, not appearance, so look at the page yourself too. The quiz itself never needs npm.
+To check the page after a change, run `npm install && npm test` in `practice-exam/`. It runs two tests:
+
+- `test/bank.cjs` checks every question's structure: IDs are unique and match their task statement, there are exactly four distinct options, the explanation isn't empty, and every task statement has questions. It also rejects the code tokens that this repo's AgentGate check blocks on added lines, even in prose. It can't tell whether an answer is *correct*. That still needs a careful reader.
+- `test/smoke.cjs` loads the page in a simulated browser (jsdom) and drives answering, every tab, the About links, theme switching, and erasing progress. It checks behavior, not appearance, so look at the page yourself too.
+
+The quiz itself never needs npm.
 
 The About tab's text lives in `renderAbout()` and is adapted from this README. If you change how the quiz behaves, update both. Its question and task counts are computed from the bank, so they never need editing.
 
