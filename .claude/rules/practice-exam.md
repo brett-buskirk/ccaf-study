@@ -46,6 +46,11 @@ The About tab computes its counts from the bank. These don't, so update them whe
 - If you change the saved format, change the key, or migrate old data on load.
 - Import merges entries, deduplicated by `id` + `at`. It never overwrites.
 
+## Maintenance tools
+`practice-exam/tools/` holds the bank tools: per-task targets, batch validation, applying review verdicts,
+insertion that leaves existing lines untouched, fixing existing questions by ID, and syncing the README
+counts. Use them instead of hand-editing the bank for anything beyond a one-line fix. See `tools/README.md`.
+
 ## Tests (run before every PR that touches this folder)
 ```bash
 cd practice-exam && npm install && npm test
@@ -61,6 +66,8 @@ cd practice-exam && npm install && npm test
 
   It also reports how often the correct option is the longest, so length doesn't give the answer away.
   It **can't** tell whether an answer is right.
+- **`test/tools.cjs`** runs every tool in `tools/` as a real CLI against a temp copy of the repo. It
+  proves insertion leaves existing lines byte-identical and that validation catches planted problems.
 - **`test/smoke.cjs`** drives the page in jsdom: answering, every tab, History, About links, theme
   switching, erase. Counts in its checks come from the bank. Never hard-code a question count in a test.
 - **jsdom doesn't paint.** For any visual change, take real screenshots with headless Chromium (Playwright)

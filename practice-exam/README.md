@@ -143,9 +143,10 @@ In the file, each question spans a few lines, one field per line, so a pull requ
 
 Saved progress refers to questions by `id`. When the page loads, it quietly drops saved answers whose `id` is no longer in the bank. So don't rename existing IDs. To retire a question, remove it. To replace one, give the new question a new ID.
 
-To check the page after a change, run `npm install && npm test` in `practice-exam/`. It runs two tests:
+To check the page after a change, run `npm install && npm test` in `practice-exam/`. It runs three tests:
 
 - `test/bank.cjs` checks every question's structure: IDs are unique and match their task statement, there are exactly four distinct options, the explanation isn't empty, and every task statement has questions. It also rejects the code tokens that this repo's AgentGate check blocks on added lines, even in prose. It can't tell whether an answer is *correct*. That still needs a careful reader.
+- `test/tools.cjs` runs each maintenance tool in `tools/` against a temporary copy of the repo. See [tools/README.md](tools/README.md) for what the tools do and how to use them to add or correct questions.
 - `test/smoke.cjs` loads the page in a simulated browser (jsdom) and drives answering, every tab, the About links, theme switching, and erasing progress. It checks behavior, not appearance, so look at the page yourself too.
 
 The quiz itself never needs npm.

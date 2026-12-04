@@ -3,7 +3,7 @@
   "private": true,
   "description": "Dev-only tests for ccaf-practice.html. The quiz itself needs no install.",
   "scripts": {
-    "test": "node test/bank.cjs && node test/smoke.cjs"
+    "test": "node test/bank.cjs && node test/tools.cjs && node test/smoke.cjs"
   },
   "devDependencies": {
     "jsdom": "24.1.3"

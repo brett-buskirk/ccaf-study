@@ -74,15 +74,17 @@ avoid these points in new questions altogether. The known differences:
 When you find a new difference, add a row here and to the root README's table.
 
 ## Process for adding questions
-This is how the 150 → 500 expansion was done. Repeat it for any sizable batch.
+This is how the 150 → 500 expansion was done. Repeat it for any sizable batch. The commands are in
+`practice-exam/tools/` (see its README), run from `practice-exam/`.
 
 1. **Targets.** Work out how many questions each task statement needs so the domain proportions hold
    (135 / 90 / 100 / 100 / 75 at 500). New IDs continue each task's sequence.
+   `node tools/targets.cjs <total> --json > targets.json`
 2. **Write** in batches, one domain or a few task statements each. For every question, record the sources
    used (doc URLs or repo paths), so a reviewer can check them.
 3. **Validate structure** before review: exact counts per task, sequential IDs, the six fields, 4 distinct
    options, no blocked tokens, no near-duplicate stems against the existing bank, and the
-   longest-option share.
+   longest-option share. `node tools/validate-batch.cjs batch.json --targets targets.json`
 4. **Independent review.** A different agent or person reviews each batch without seeing the writer's
    reasoning, only the questions and their cited sources. The reviewer checks every question against
    current docs and returns, for each question that isn't fine:
@@ -92,9 +94,10 @@ This is how the 150 → 500 expansion was done. Repeat it for any sizable batch.
    - Fixes are minimal and include only the changed fields. If `o` changes, all four options are given,
      with the correct one first.
 5. **Apply** the fixes. Replace each dropped question **under the same ID**, so counts and sequences stay
-   exact, then have the replacement reviewed too.
+   exact, then have the replacement reviewed too. `node tools/apply-review.cjs batch.json review.json`
 6. **Insert** into the bank in task-then-ID order without touching existing lines. Update the doc counts
-   (see the practice-exam rule) and run `npm test`.
+   and run `npm test`: `node tools/insert.cjs batch.final.json && node tools/sync-counts.cjs && npm test`.
+   Corrections to existing questions use `node tools/fix-existing.cjs fixes.json`.
 7. **One PR per domain or batch**, under about 800 changed lines. In the PR, list what review found and
    changed, any hedges added to existing questions, and the questions that rest on judgment rather than a
    doc statement, since those are the ones most worth a human read.
