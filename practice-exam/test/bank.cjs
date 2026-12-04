@@ -16,10 +16,9 @@ const bank = JSON.parse(html.slice(start + "\nconst BANK = ".length, end + "\n]"
 const tasksBlock = html.slice(html.indexOf("const TASKS = {"), html.indexOf("};", html.indexOf("const TASKS = {")));
 const TASKS = new Set([...tasksBlock.matchAll(/"(\d\.\d)":/g)].map((m) => m[1]));
 
-// Same list as AgentGate's default dangerous_patterns rule. A match anywhere on an added line,
-// prose included, blocks the PR. The patterns are assembled from pieces because writing any of
-// them out literally here would make AgentGate block the PR that adds this file.
-const BLOCKED = [["ev", "al\\("], ["--no-", "verify"], ["child_process\\.", "exec\\("]].map((p) => new RegExp(p.join("")));
+// AgentGate's blocked tokens. A match anywhere on an added line, prose included, blocks the PR.
+// Shared with the maintenance tools so there's one list to update.
+const { BLOCKED } = require("../tools/lib/bank.cjs");
 
 let fail = 0;
 const problem = (id, msg) => { console.log(`FAIL ${id}: ${msg}`); fail++; };
