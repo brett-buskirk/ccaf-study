@@ -315,7 +315,7 @@ async function runTurn(userText: string): Promise<string> {
   while (true) {
     const response = await client.messages.create({
       model: MODEL,
-      max_tokens: 1024,
+      max_tokens: 8000, // includes any thinking, not just the visible reply
       system: SYSTEM,
       tools: toolDefs,
       messages,
@@ -374,6 +374,7 @@ You should see two `[tool]` lines, `get_customer` then `lookup_order`, followed 
 ### What to notice, and why
 
 - **`stop_reason` is the only control signal.** `"tool_use"` means "I'm waiting on you, run these and come back." `"end_turn"` means "I'm done." The loop continues on the first and stops on the second.
+- **`max_tokens` has to cover thinking too.** Sonnet 5.5 thinks before it answers by default, and that thinking counts toward `max_tokens` along with the reply. If a response runs out of room, `stop_reason` comes back as `"max_tokens"`, and this loop throws, because that's a stop reason it doesn't handle. 8000 leaves room for both. You're billed for the tokens Claude actually generates, not for the cap, so a higher cap doesn't make ordinary replies cost more.
 - **Tool results go back as a `user` message.** That looks odd at first. From the model's side, anything it didn't write itself arrives as user input. Each result carries the `tool_use_id` of the request it answers.
 - **The assistant message is appended before the results.** If you skip that, the next request contains answers to questions nobody asked, and the API rejects it.
 - **The model decided the tool order.** This is "model-driven" control flow. The alternative, hard-coding "always call A then B," is a decision tree. The exam expects you to tell these apart.
