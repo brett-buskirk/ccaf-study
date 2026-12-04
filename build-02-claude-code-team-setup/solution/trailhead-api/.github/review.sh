@@ -20,6 +20,8 @@ gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/comments" \
 claude -p "$(cat prompt.txt)" \
   --output-format json \
   --json-schema "$(cat .github/review-schema.json)" \
+  --tools "Read,Grep,Glob" \
+  --disallowedTools "mcp__*" \
   --allowedTools "Read,Grep,Glob" \
   < pr.diff > out.json
 

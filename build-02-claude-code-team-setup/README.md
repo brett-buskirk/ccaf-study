@@ -608,6 +608,8 @@ gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/comments" \
 claude -p "$(cat prompt.txt)" \
   --output-format json \
   --json-schema "$(cat .github/review-schema.json)" \
+  --tools "Read,Grep,Glob" \
+  --disallowedTools "mcp__*" \
   --allowedTools "Read,Grep,Glob" \
   < pr.diff > out.json
 
@@ -695,6 +697,8 @@ git diff main...risky-change > pr.diff
 claude -p "$(cat .github/review-prompt.md)" \
   --output-format json \
   --json-schema "$(cat .github/review-schema.json)" \
+  --tools "Read,Grep,Glob" \
+  --disallowedTools "mcp__*" \
   --allowedTools "Read,Grep,Glob" \
   < pr.diff | tee out.json | jq '.structured_output'
 ```
@@ -728,7 +732,7 @@ Fix the SQL injection only, add one new bug of your own, commit, and push. The j
 - **False positives cost more than they look.** Developers who see three style nitpicks stop reading the fourth comment, which is the real bug. If one category is noisy, turn it off while you fix its prompt.
 - **`detected_pattern` is for you, not the developer.** It records which code construct triggered each finding. When developers dismiss findings, you can group dismissals by pattern and see which criteria need work (task 4.4).
 - **The reviewer didn't write the code.** A session that wrote code carries the reasoning that led to it and is unlikely to question it. A fresh instance has no such attachment. That's why review belongs in a separate run, and CI gives you that for free (task 4.6).
-- **`--allowedTools "Read,Grep,Glob"` makes it read-only.** Nobody is present to approve a prompt, and a reviewer has no reason to edit.
+- **`--tools` makes it read-only. `--allowedTools` doesn't.** The two flags sound alike but do different jobs. `--tools "Read,Grep,Glob"` limits which built-in tools Claude has at all, so it can't edit files or run shell commands. It doesn't cover MCP tools, so `--disallowedTools "mcp__*"` removes those too, including any servers the repo configures, such as the GitHub server from Step 4. `--allowedTools` only lets the listed tools run without asking permission. That matters in CI, where nobody is present to approve a prompt, but on its own it restricts nothing. A reviewer has no reason to edit, so take the ability away rather than hoping it isn't used.
 - **Feeding back prior findings prevents duplicates.** Each run is a new session with no memory of the last. Anything it should know about earlier runs has to be in the prompt.
 - **This job is blocking, so it uses the normal API.** The Message Batches API is half the cost but can take up to 24 hours. That suits a nightly tech-debt report, not a check a developer is waiting on (Sample Question 11).
 
@@ -813,6 +817,7 @@ The exam guide is version 0.1 from February 2025. Answer the guide's way on the 
 - The scratch repo was scaffolded and `npm test` passed.
 - The CI script passed a shell syntax check, the workflow and schema parsed, and the `jq` steps were run against sample output.
 - The CLI flags and `claude mcp` options were read from `claude --help` on Claude Code 2.1.325, including what `--bare` skips.
+- The read-only reviewer flags in Step 6 (`--tools`, `--disallowedTools "mcp__*"`, `--allowedTools`) were rechecked against `claude --help` on Claude Code 2.1.336 and the current CLI reference. Earlier versions of this guide used `--allowedTools` alone, which pre-approves tools but doesn't restrict them.
 - Nothing was run against the live API or GitHub. The described Claude behavior and the GitHub MCP URL are expected, not observed.
 
 ### Sources
