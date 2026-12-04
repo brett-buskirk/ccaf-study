@@ -12,7 +12,7 @@ This is an unofficial study aid. It isn't affiliated with or endorsed by Anthrop
 
 ## What's in it
 
-- **150 multiple-choice questions** covering all **30 task statements** in the exam's **five domains**, with 3 to 6 questions per task statement.
+- **202 multiple-choice questions** covering all **30 task statements** in the exam's **five domains**, with 4 to 13 questions per task statement.
 - **An explanation for every question.** It appears after you answer, whether you got it right or wrong.
 - **Domain weights that match the exam**, so your overall score reflects how the exam is scored:
 
@@ -22,7 +22,7 @@ This is an unofficial study aid. It isn't affiliated with or endorsed by Anthrop
 | 2. Tool design and MCP integration | 18% | 27 |
 | 3. Claude Code configuration and workflows | 20% | 30 |
 | 4. Prompt engineering and structured output | 20% | 30 |
-| 5. Context management and reliability | 15% | 23 |
+| 5. Context management and reliability | 15% | 75 |
 
 Task-statement numbers such as 2.3 or 5.4 refer to the official exam guide. They also appear in the [hands-on builds](../README.md#the-builds), so you can go from a weak area on the quiz to the build that covers it.
 
@@ -120,7 +120,7 @@ If the browser blocks saving entirely, the quiz says so on the Practice tab, and
 - **Cover the whole bank before you trust your score.** Early on the score swings a lot. Once the map has no empty squares, it starts to mean something.
 - **Then work your weak spots.** Leave the weak-areas toggle on, or open Progress and practice a red task statement directly. When a whole area keeps coming up red, the matching hands-on build will teach it better than more questions will.
 - **Practice little and often.** Ten questions while the kettle boils works better than an hour once a week. That's why the file runs fine on a phone.
-- **Don't confuse recognition with understanding.** The bank has 150 fixed questions, and after a few passes you'll remember the answers. Once you're scoring green everywhere, try explaining *why* each wrong answer is wrong. If you can, you know the material and not just these questions.
+- **Don't confuse recognition with understanding.** The bank has 202 fixed questions, and after a few passes you'll remember the answers. Once you're scoring green everywhere, try explaining *why* each wrong answer is wrong. If you can, you know the material and not just these questions.
 
 ## If something looks wrong
 

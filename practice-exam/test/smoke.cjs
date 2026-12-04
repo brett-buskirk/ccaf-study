@@ -31,8 +31,11 @@ check($("theme").textContent === "Theme: Auto", "theme starts Auto");
 $("ticker").querySelector("button").click();
 check(!$("about").hidden && $("practice").hidden, "ticker link opens About");
 const about = $("about").textContent;
-check(about.includes("150 multiple-choice questions") && about.includes("30 task statements"), "About counts from bank");
-check(about.includes("27% of the exam, 40 questions"), "About domain line correct");
+// The About text computes its counts from the bank, so compare against the bank, not a fixed number.
+const bankSize = (html.slice(html.indexOf("const BANK = ")).match(/^  \{"id": /gm) || []).length;
+check(bankSize > 0 && about.includes(`${bankSize} multiple-choice questions`) && about.includes("30 task statements"), "About counts from bank");
+const d1Size = (html.slice(html.indexOf("const BANK = ")).match(/^  \{"id": "[^"]*", "d": 1,/gm) || []).length;
+check(d1Size > 0 && about.includes(`27% of the exam, ${d1Size} questions`), "About domain line correct");
 check(d.querySelector('nav button[data-view="about"]').getAttribute("aria-selected") === "true", "About tab selected");
 [...$("about").querySelectorAll("button")].find((b) => b.textContent === "Progress").click();
 check(!$("progress").hidden, "About -> Progress link works");
