@@ -74,6 +74,10 @@ These guides were drafted with Claude. Corrections are welcome. Please open an i
 
 Made by [Brett Buskirk](https://brett-buskirk.dev) while preparing for the exam. This project is independent. It isn't affiliated with, sponsored by, or endorsed by Anthropic or any other company. "Claude" and "Claude Certified Architect" are Anthropic's names, used here only to say what the material is for.
 
+## Contributing
+
+Corrections and improvements are welcome as issues or pull requests. Before you change anything, read [`CLAUDE.md`](CLAUDE.md). It's written for both people and AI coding agents, and covers how changes get reviewed and merged, what sources new content may use, and the repo's guardrails. Topic-specific rules are in [`.claude/rules/`](.claude/rules/).
+
 ## License
 
 [MIT](LICENSE). You're free to use, copy, adapt, and share this material, including in your own study groups or courses, as long as you keep the copyright notice.
