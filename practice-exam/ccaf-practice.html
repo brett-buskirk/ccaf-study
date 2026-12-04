@@ -64,7 +64,10 @@ h1 { font-size: 1.05rem; font-weight: 600; margin: 0; letter-spacing: .01em; }
 .ticker b { color: var(--ink); font-weight: 600; }
 
 nav { display: flex; gap: 1.5rem; margin: 1.25rem 0 0; border-bottom: 1px solid var(--line); }
-nav button { background: none; border: 0; padding: .55rem 0; cursor: pointer; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; }
+nav button { flex: none; white-space: nowrap; background: none; border: 0; padding: .55rem 0; cursor: pointer; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; }
+/* Five tabs fit a 360px phone (about 317px of a 328px row) only with a tighter gap and smaller text.
+   Narrower phones scroll the row sideways instead of pushing the page wider. */
+@media (max-width: 30rem) { nav { gap: .7rem; overflow-x: auto; scrollbar-width: none; } nav button { font-size: .85rem; } }
 nav button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--blue); font-weight: 600; }
 
 main { padding-top: 1.5rem; }
@@ -115,6 +118,23 @@ a { color: var(--blue); }
 .about ul { margin: 0 0 .9rem; padding-left: 1.2rem; }
 .about li { margin: 0 0 .45rem; }
 .about .key { margin: 0 0 .9rem; }
+.hist-tools { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 0 0 1rem; }
+.chip { background: var(--sheet); border: 1.5px solid var(--line); border-radius: 2rem; padding: .2rem .8rem; font-size: .875rem; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--blue-soft); border-color: var(--blue); font-weight: 600; }
+select { font: inherit; font-size: .875rem; color: inherit; background: var(--sheet); border: 1.5px solid var(--line); border-radius: 6px; padding: .2rem .4rem; }
+.hist { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.hist-item { background: var(--sheet); border: 1.5px solid var(--line); border-radius: 6px; padding: .85rem 1rem .85rem 1.2rem; box-shadow: inset 4px 0 0 var(--strong); }
+.hist-item.miss { box-shadow: inset 4px 0 0 var(--weak); }
+.hist-item.guess { box-shadow: inset 4px 0 0 var(--mid); }
+.hist-item p { margin: 0 0 .45rem; max-width: 38rem; }
+.hist-meta { font-size: .8rem; color: var(--muted); }
+.hist-q { font-family: var(--read); font-size: 1.05rem; }
+.hist-a { font-size: .93rem; }
+.hist-a .lbl { font-weight: 600; }
+.hist-a.wrong .lbl { color: var(--weak); } .hist-a.right .lbl { color: var(--strong); }
+.hist-item details { margin: 0 0 .45rem; font-size: .93rem; }
+.hist-item summary { cursor: pointer; color: var(--blue); }
+.hist-item details p { margin: .4rem 0 0; }
 footer { margin-top: 3rem; border-top: 1px solid var(--line); padding-top: 1rem; }
 </style>
 </head>
@@ -130,6 +150,7 @@ footer { margin-top: 3rem; border-top: 1px solid var(--line); padding-top: 1rem;
     <nav role="tablist">
       <button role="tab" data-view="practice" aria-selected="true">Practice</button>
       <button role="tab" data-view="progress" aria-selected="false">Progress</button>
+      <button role="tab" data-view="history" aria-selected="false">History</button>
       <button role="tab" data-view="data" aria-selected="false">Your data</button>
       <button role="tab" data-view="about" aria-selected="false">About</button>
     </nav>
@@ -137,6 +158,7 @@ footer { margin-top: 3rem; border-top: 1px solid var(--line); padding-top: 1rem;
   <main>
     <section id="practice"></section>
     <section id="progress" hidden></section>
+    <section id="history" hidden></section>
     <section id="data" hidden></section>
     <section id="about" class="about" hidden></section>
   </main>
@@ -294,8 +316,9 @@ function renderHeader() {
 
 // ---------- practice view ----------
 let current = null; // { q, order, picked }
-function startQuestion() {
-  const q = nextQuestion(current && current.q.id);
+// forceId shows that exact question next (History's "Practice this question again").
+function startQuestion(forceId) {
+  const q = (forceId && byId[forceId]) || nextQuestion(current && current.q.id);
   const order = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
   current = { q, order, picked: null, entry: null };
   renderPractice(); renderHeader();
@@ -303,7 +326,9 @@ function startQuestion() {
 function answer(i) {
   if (current.picked != null) return;
   current.picked = i;
-  current.entry = { id: current.q.id, ok: current.order[i] === 0, at: Date.now() };
+  // "a" keeps the text of the chosen option for History. Text rather than an index, so History stays
+  // right even if a question's options are later reworded or reordered.
+  current.entry = { id: current.q.id, ok: current.order[i] === 0, at: Date.now(), a: current.q.o[current.order[i]] };
   state.log.push(current.entry);
   save(); renderPractice(); renderHeader();
   const nx = $("next"); if (nx) nx.focus();
@@ -420,6 +445,60 @@ function renderData(message) {
   root.append(box);
 }
 
+// ---------- history view ----------
+// Every answer ever given, newest first. Filter choices live in memory only and reset on reload.
+const HIST_PAGE = 30;
+const hist = { show: "all", domain: 0, limit: HIST_PAGE };
+const histKind = (r) => (!r.ok ? "miss" : r.guess ? "guess" : "right");
+const HIST_LABEL = { right: "Correct", miss: "Missed", guess: "Correct, marked as a guess" };
+function practiceOne(id) { show("practice"); startQuestion(id); window.scrollTo(0, 0); }
+function renderHistory() {
+  const root = $("history");
+  root.replaceChildren();
+  if (!state.log.length) {
+    root.append(el("p", { class: "lead" }, "Nothing here yet. Every question you answer shows up here, with your answer, the correct answer, and the explanation."));
+    return;
+  }
+  const inDomain = state.log.filter((r) => !hist.domain || byId[r.id].d === hist.domain);
+  const counts = { all: inDomain.length, miss: 0, guess: 0 };
+  for (const r of inDomain) if (histKind(r) !== "right") counts[histKind(r)]++;
+  const rows = inDomain.filter((r) => hist.show === "all" || histKind(r) === hist.show).reverse();
+
+  const chip = (key, label) => el("button", { class: "chip", type: "button", "aria-pressed": String(hist.show === key),
+    onclick: () => { hist.show = key; hist.limit = HIST_PAGE; renderHistory(); } }, `${label} (${counts[key]})`);
+  const domainPick = el("select", { "aria-label": "Domain", onchange: (e) => { hist.domain = Number(e.target.value); hist.limit = HIST_PAGE; renderHistory(); } },
+    el("option", { value: "0" }, "All domains"),
+    [1, 2, 3, 4, 5].map((d) => el("option", { value: String(d), selected: hist.domain === d }, `Domain ${d}: ${DOMAINS[d].short}`)));
+  root.append(
+    el("p", { class: "lead" }, "Every answer you've given, newest first. Use Missed to go back over the questions you got wrong."),
+    el("div", { class: "hist-tools" }, chip("all", "All"), chip("miss", "Missed"), chip("guess", "Guessed"), domainPick));
+  if (!rows.length) { root.append(el("p", { class: "note" }, "No answers match these filters.")); return; }
+
+  const when = (t) => new Date(t).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  const list = el("ol", { class: "hist" });
+  for (const r of rows.slice(0, hist.limit)) {
+    const q = byId[r.id], kind = histKind(r), correct = q.o[0];
+    // Answers saved before History existed have no "a". A correct one can only have been the correct option.
+    const given = r.a ?? (r.ok ? correct : null);
+    list.append(el("li", { class: `hist-item ${kind}` },
+      el("p", { class: "hist-meta" }, `${HIST_LABEL[kind]} · ${when(r.at)} · Task ${q.t}, ${TASKS[q.t]}`),
+      el("p", { class: "hist-q" }, q.q),
+      el("p", { class: `hist-a ${r.ok ? "right" : "wrong"}` }, el("span", { class: "lbl" }, "Your answer: "),
+        given ?? "not recorded. This answer was saved before History was added."),
+      r.ok ? null : el("p", { class: "hist-a right" }, el("span", { class: "lbl" }, "Correct answer: "), correct),
+      r.a != null && !q.o.includes(r.a) ? el("p", { class: "note" }, "This question has been edited since you answered it.") : null,
+      el("details", {}, el("summary", {}, "Explanation"), el("p", {}, q.e)),
+      el("button", { class: "linkbtn", type: "button", onclick: () => practiceOne(q.id) }, "Practice this question again")));
+  }
+  root.append(list);
+  const shown = Math.min(hist.limit, rows.length);
+  const more = rows.length - shown;
+  root.append(el("div", { class: "row", style: "margin-top:1rem" },
+    el("span", { class: "note" }, `Showing ${shown} of ${rows.length}.`),
+    more ? el("button", { class: "btn quiet", type: "button", onclick: () => { hist.limit += HIST_PAGE; renderHistory(); } },
+      `Show ${Math.min(HIST_PAGE, more)} more`) : null));
+}
+
 // ---------- about view ----------
 // Adapted from practice-exam/README.md for people using the quiz without the repo. Counts come from
 // the bank, so they stay right when questions are added or retired.
@@ -447,6 +526,7 @@ function renderAbout() {
       el("span", {}, el("i", { class: "strong" }), "80% or more"), el("span", {}, el("i", { class: "mid" }), "60 to 79%"),
       el("span", {}, el("i", { class: "weak" }), "Under 60%"), el("span", {}, el("i", {}), "Not started")),
     el("p", {}, "Select the map, or open ", go("progress", "Progress"), ", for a breakdown. Select any row there to practice only that area."),
+    el("p", {}, "Open ", go("history", "History"), " to look back at every question you've answered, with your answer, the correct one, and the explanation. Filter it to Missed to see exactly what you got wrong, and practice any of those questions again."),
 
     el("h2", {}, "How scores are calculated"),
     ul(
@@ -466,6 +546,7 @@ function renderAbout() {
       [b("Decide before you look at the choices."), " Read the scenario, decide what you'd do, then find the match. The exam is scenario-based and rewards this habit."],
       [b("Read the explanation even when you're right."), " You might have been right for the wrong reason."],
       [b("Cover the whole bank before you trust the score,"), " then work the red squares."],
+      [b("Review your misses."), " Every few sessions, open History, choose Missed, and reread the explanations before trying those questions again."],
       [b("Practice little and often."), " Ten questions at a time works better than an hour once a week."],
       [b("Don't confuse recognition with understanding."), " After a few passes you'll remember these answers. Once you're green everywhere, try explaining why each wrong answer is wrong."]),
     el("p", {}, "When a whole area stays red, the hands-on builds in the ",
@@ -509,15 +590,16 @@ renderTheme();
 // ---------- navigation ----------
 function show(view) {
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", String(b.dataset.view === view));
-  for (const v of ["practice", "progress", "data", "about"]) $(v).hidden = v !== view;
+  for (const v of ["practice", "progress", "history", "data", "about"]) $(v).hidden = v !== view;
   if (view === "progress") renderProgress();
+  if (view === "history") renderHistory();
   if (view === "data") renderData();
   if (view === "about") { renderAbout(); window.scrollTo(0, 0); }
 }
 for (const b of document.querySelectorAll("nav button")) b.addEventListener("click", () => show(b.dataset.view));
 $("map").addEventListener("click", () => show("progress"));
 document.addEventListener("keydown", (e) => {
-  if ($("practice").hidden || e.metaKey || e.ctrlKey || e.altKey || e.target.matches("input")) return;
+  if ($("practice").hidden || e.metaKey || e.ctrlKey || e.altKey || e.target.matches("input, select")) return;
   const i = "1234".indexOf(e.key) >= 0 ? "1234".indexOf(e.key) : "abcd".indexOf(e.key.toLowerCase());
   if (i >= 0 && current.picked == null) { e.preventDefault(); answer(i); }
 });

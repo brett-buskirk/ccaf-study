@@ -73,6 +73,12 @@ The square for the current question is outlined. Click the map to open Progress.
 
 The Progress tab shows a bar for each domain and each task statement, plus a **Work on these first** list of your three weakest task statements once you have enough answers. Select any bar to practice only that area. Select **Show all** on the Practice tab to go back to the full bank.
 
+### History
+
+The **History** tab lists every answer you've given, newest first, 30 at a time. Each entry shows the question, your answer, the correct answer when you missed it, and the explanation, which you can expand. Use the **All**, **Missed**, and **Guessed** filters and the domain picker to narrow the list. Select **Practice this question again** to jump straight back to that question.
+
+History shows your chosen answer for everything answered after History was added. For older answers, the quiz only saved whether you were right. A correct one still shows the correct option, but a missed one says the choice wasn't recorded.
+
 ### About
 
 The **About** tab is a short version of this README inside the page itself, for anyone who got the file without the repo. On your first visit, a "See how this works" link under the map takes you there.
@@ -92,7 +98,7 @@ The **Theme** button at the top right switches between **Auto**, **Dark**, and *
 
 Everything stays in the browser on the device you're using. The file never sends anything anywhere. Progress is saved automatically, and the **Your data** tab has three controls:
 
-- **Export progress** downloads your answer history as a file named `ccaf-progress-YYYY-MM-DD.json`.
+- **Export progress** downloads your answer history, including the answer you chose for each question, as a file named `ccaf-progress-YYYY-MM-DD.json`. Importing it on another device brings your History with it.
 - **Import progress** reads an exported file and **merges** it with what's already in the browser. It never overwrites. Answers already present are skipped, so importing the same file twice is harmless.
 - **Erase progress** deletes all saved answers. You have to click it twice.
 
@@ -110,6 +116,7 @@ If the browser blocks saving entirely, the quiz says so on the Practice tab, and
 
 - **Commit to an answer before you look at the choices.** Read the scenario, decide what you'd do, then find the match. The exam is scenario-based, and this habit is the one it rewards.
 - **Read the explanation even when you're right.** Sometimes you'll be right for the wrong reason, and the explanation is where you find out.
+- **Review your misses.** Every few sessions, open History, choose Missed, and reread the explanations before trying those questions again.
 - **Cover the whole bank before you trust your score.** Early on the score swings a lot. Once the map has no empty squares, it starts to mean something.
 - **Then work your weak spots.** Leave the weak-areas toggle on, or open Progress and practice a red task statement directly. When a whole area keeps coming up red, the matching hands-on build will teach it better than more questions will.
 - **Practice little and often.** Ten questions while the kettle boils works better than an hour once a week. That's why the file runs fine on a phone.
