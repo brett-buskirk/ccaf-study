@@ -18,7 +18,7 @@ async function runTurn(userText: string): Promise<string> {
   while (true) {
     const response = await client.messages.create({
       model: MODEL,
-      max_tokens: 1024,
+      max_tokens: 8000, // includes any thinking, not just the visible reply
       system: SYSTEM,
       tools: toolDefs,
       messages,
